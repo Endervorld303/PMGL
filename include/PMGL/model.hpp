@@ -6,7 +6,7 @@
 #include <string>
 
 
-namespace PMGL{
+namespace pmgl{
     class model{
         private:
             std::vector<mesh> meshes;

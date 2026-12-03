@@ -1,7 +1,7 @@
 #include "PMGL/event.hpp"
 #include "PMGL/base.hpp"
 
-namespace PMGL{
+namespace pmgl{
     /*
         KEY MODS
     */
@@ -82,7 +82,7 @@ namespace PMGL{
         EVENT COSTRUCTOR
     */
    
-    event::event(event_type _type, PMGL::vector2d _data) : type(_type), data(_data){}
+    event::event(event_type _type, pmgl::vector2d _data) : type(_type), data(_data){}
     
     event::event( const keyboard_event &_data) : type(event_type::KEYBOARD), data(_data) {}
 

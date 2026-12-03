@@ -3,7 +3,7 @@
 #include <cstdint>
 #include "PMGL/base.hpp"
 
-namespace PMGL{
+namespace pmgl{
     
     /*
     ===============================

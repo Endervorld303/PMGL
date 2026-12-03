@@ -7,16 +7,16 @@
 
 
 namespace{
-    void processVertex(const aiMesh *meshe, std::vector<PMGL::vertex> &vertices);
+    void processVertex(const aiMesh *meshe, std::vector<pmgl::vertex> &vertices);
     void processIndices(const aiMesh *meshe, std::vector<unsigned int> &indices);
-    void processTextures(const aiMesh *meshe, const aiScene *scene, std::vector<PMGL::texture> &textures, std::vector<PMGL::texture>&, std::string_view);
-    void processNode(aiNode *node, const aiScene *scene, std::vector<PMGL::mesh>& meshes, std::vector<PMGL::texture> &loaded_texture, std::string_view directory);
-    PMGL::mesh processMesh(aiMesh *meshe, const aiScene *scene, std::vector<PMGL::texture> &loaded_textures, std::string_view& directory);
-    std::vector<PMGL::texture> loadMaterialTextures(aiMaterial *mat, aiTextureType type, std::string type_name, std::vector<PMGL::texture> &loaded_textures, std::string_view directory); 
+    void processTextures(const aiMesh *meshe, const aiScene *scene, std::vector<pmgl::texture> &textures, std::vector<pmgl::texture>&, std::string_view);
+    void processNode(aiNode *node, const aiScene *scene, std::vector<pmgl::mesh>& meshes, std::vector<pmgl::texture> &loaded_texture, std::string_view directory);
+    pmgl::mesh processMesh(aiMesh *meshe, const aiScene *scene, std::vector<pmgl::texture> &loaded_textures, std::string_view& directory);
+    std::vector<pmgl::texture> loadMaterialTextures(aiMaterial *mat, aiTextureType type, std::string type_name, std::vector<pmgl::texture> &loaded_textures, std::string_view directory); 
     
-    void processVertex(const aiMesh *meshe, std::vector<PMGL::vertex> &vertices){
+    void processVertex(const aiMesh *meshe, std::vector<pmgl::vertex> &vertices){
         for(unsigned int i = 0; i < meshe->mNumVertices; i++){
-            PMGL::vertex ver;
+            pmgl::vertex ver;
             glm::vec3 temp_vec;
 
             //Vertices
@@ -53,17 +53,17 @@ namespace{
         }
     }
 
-    void processTextures(const aiMesh *meshe, const aiScene *scene, std::vector<PMGL::texture> &textures, std::vector<PMGL::texture> &loaded_textures, std::string_view directory){
+    void processTextures(const aiMesh *meshe, const aiScene *scene, std::vector<pmgl::texture> &textures, std::vector<pmgl::texture> &loaded_textures, std::string_view directory){
         if(meshe->mMaterialIndex < scene->mNumMaterials){
             aiMaterial *material = scene->mMaterials[meshe->mMaterialIndex];
-            std::vector<PMGL::texture> diffuseMaps = loadMaterialTextures(material, aiTextureType_DIFFUSE, "texture_diffuse", loaded_textures, directory);
+            std::vector<pmgl::texture> diffuseMaps = loadMaterialTextures(material, aiTextureType_DIFFUSE, "texture_diffuse", loaded_textures, directory);
             textures.insert(textures.end(), diffuseMaps.begin(), diffuseMaps.end());
-            std::vector<PMGL::texture> specularMaps = loadMaterialTextures(material, aiTextureType_SPECULAR, "texture_specular", loaded_textures, directory);
+            std::vector<pmgl::texture> specularMaps = loadMaterialTextures(material, aiTextureType_SPECULAR, "texture_specular", loaded_textures, directory);
             textures.insert(textures.end(), specularMaps.begin(), specularMaps.end());
         }
     }
 
-    void processNode(aiNode *node, const aiScene *scene, std::vector<PMGL::mesh>& meshes, std::vector<PMGL::texture> &loaded_texture, std::string_view directory){
+    void processNode(aiNode *node, const aiScene *scene, std::vector<pmgl::mesh>& meshes, std::vector<pmgl::texture> &loaded_texture, std::string_view directory){
         for(unsigned int i = 0; i < node->mNumMeshes; i++){
             aiMesh *mesh = scene->mMeshes[node->mMeshes[i]];
             meshes.push_back(processMesh(mesh, scene, loaded_texture, directory));
@@ -73,19 +73,19 @@ namespace{
         }
     }
 
-    PMGL::mesh processMesh(aiMesh *meshe, const aiScene *scene, std::vector<PMGL::texture> &loaded_textures, std::string_view& directory){
-        std::vector<PMGL::vertex> vertices;
+    pmgl::mesh processMesh(aiMesh *meshe, const aiScene *scene, std::vector<pmgl::texture> &loaded_textures, std::string_view& directory){
+        std::vector<pmgl::vertex> vertices;
         std::vector<unsigned int> indices;
-        std::vector<PMGL::texture> textures;
+        std::vector<pmgl::texture> textures;
 
         processVertex(meshe, vertices);
         processIndices(meshe, indices);
         processTextures(meshe, scene, textures, loaded_textures, directory);
-        return PMGL::mesh(vertices, indices, textures);
+        return pmgl::mesh(vertices, indices, textures);
     }
 
-    std::vector<PMGL::texture> loadMaterialTextures(aiMaterial * mat, aiTextureType type, std::string type_name, std::vector<PMGL::texture> &loaded_textures, std::string_view directory){
-        std::vector<PMGL::texture> texs;
+    std::vector<pmgl::texture> loadMaterialTextures(aiMaterial * mat, aiTextureType type, std::string type_name, std::vector<pmgl::texture> &loaded_textures, std::string_view directory){
+        std::vector<pmgl::texture> texs;
         for(size_t i = 0; i < mat->GetTextureCount(type); i++){
             aiString str;
             mat->GetTexture(type, i, &str);
@@ -98,8 +98,8 @@ namespace{
                 }
             }
             if(!skip){
-                PMGL::texture tex;
-                tex.id = PMGL::load_texture(std::string(str.C_Str()), directory);
+                pmgl::texture tex;
+                tex.id = pmgl::load_texture(std::string(str.C_Str()), directory);
                 tex.type = type_name;
                 tex.path = str.C_Str();
                 texs.push_back(tex);
@@ -111,7 +111,7 @@ namespace{
 }
 
 
-void PMGL::model::loadModel(std::string path){
+void pmgl::model::loadModel(std::string path){
     Assimp::Importer import;
     const aiScene *scene = import.ReadFile(path, aiProcess_Triangulate | aiProcess_FlipUVs);
 
@@ -125,11 +125,11 @@ void PMGL::model::loadModel(std::string path){
 }
 
 
-PMGL::model::model(const std::string &path){
+pmgl::model::model(const std::string &path){
     loadModel(path);
 }
 
-void PMGL::model::draw(const shader &shad) const{
+void pmgl::model::draw(const shader &shad) const{
    for(auto& s_mesh : meshes){
         s_mesh.draw(shad);
     }

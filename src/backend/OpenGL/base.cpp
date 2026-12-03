@@ -14,7 +14,7 @@ namespace{
     constexpr int PROFILE = GLFW_OPENGL_CORE_PROFILE;
 }
 
-namespace PMGL{
+namespace pmgl{
     void init_PMGL(){
         glfwInit();
         glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, MAJOR_VERSION);
@@ -26,14 +26,43 @@ namespace PMGL{
         glfwTerminate();
     }
 
-    vector2d operator+(vector2d v1, vector2d v2){
+    /*
+        MATH
+    */
+    vector2d operator+(const vector2d& v1, const vector2d& v2){
         return vector2d((v1.x + v2.x), (v1.y + v2.y));
     }
 
-    vector2d operator-(vector2d v1, vector2d v2){
+    vector2d operator-(const vector2d& v1, const vector2d& v2){
         return vector2d((v1.x - v2.x), (v1.y - v2.y));
     }
 
+    vector2d operator*(const vector2d& v1, const vector2d& v2)
+    {
+        return vector2d((v1.x * v2.x), (v1.y * v2.y));
+    }
+
+    const vector2d &vector2d::operator+=(const vector2d &v){
+        x += v.x;
+        y += v.y;
+        return (*this);
+    }
+
+    const vector2d &vector2d::operator-=(const vector2d &v){
+        x -= v.x;
+        y -= v.y;
+        return (*this);
+    }
+
+    const vector2d &vector2d::operator*=(const vector2d &v){
+        x *= v.x;
+        y *= v.y;
+        return (*this);
+    }
+
+    /*
+        FILES
+    */
     std::string read_file(std::string_view file_name)
     {
         std::ifstream file_s{std::string(file_name)};
@@ -135,6 +164,10 @@ namespace PMGL{
     }
 
 
+    /*
+        LIBRARY USEFULL
+    */
+
     float get_time(){
         return glfwGetTime();
     }
@@ -151,4 +184,6 @@ namespace PMGL{
             glDisable(GL_DEPTH_TEST);
         }
     }
+
+    
 }

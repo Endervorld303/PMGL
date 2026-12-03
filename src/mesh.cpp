@@ -1,64 +1,28 @@
 #include "PMGL/mesh.hpp"
 #include <string>
-#include <glad/glad.h>
+#include "PMGL/render_command.hpp"
 
-void PMGL::mesh::setupMesh(){
-    glGenVertexArrays(1, &VAO);
-    glGenBuffers(1, &VBO);
-    glGenBuffers(1, &EBO);
+void pmgl::mesh::setupMesh(){
+    vbo.upload(vertices.data(), vertices.size() * sizeof(vertex));
+    ebo.upload(indices.data(), indices.size() * sizeof(unsigned int));
 
-    glBindVertexArray(VAO);
-    glBindBuffer(GL_ARRAY_BUFFER, VBO);
-
-    glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(vertex), &vertices[0], GL_STATIC_DRAW);
-
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(unsigned int), &indices[0], GL_STATIC_DRAW);
-
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(vertex), (void*)0);
-    glEnableVertexAttribArray(1);
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(vertex), (void*)offsetof(vertex, normal));
-    glEnableVertexAttribArray(2);
-    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(vertex), (void*)offsetof(vertex, texCoord));
-
-    glBindVertexArray(0);
+    vao.add_vertex_buffer(vbo, 0, 3, vertex_type::FLOAT, false, sizeof(vertex), (void*)offsetof(vertex, position));
+    vao.add_vertex_buffer(vbo, 1, 3, vertex_type::FLOAT, false, sizeof(vertex), (void*)offsetof(vertex, normal));
+    vao.add_vertex_buffer(vbo, 2, 2, vertex_type::FLOAT, false, sizeof(vertex), (void*)offsetof(vertex, texCoord));
+    vao.set_indices_buffer(ebo);
 }
 
 
-PMGL::mesh::mesh(std::vector<vertex> vert, std::vector<unsigned int> ind, std::vector<texture> text){
-    vertices = vert;
-    indices = ind;
-    textures = text;
-
+pmgl::mesh::mesh(const std::vector<vertex>& vert, const std::vector<unsigned int>& ind, const std::vector<texture>& text) 
+                : vertices(vert), indices(ind) , textures(text), vbo(buffer::type::vertex), ebo(buffer::type::index){
     setupMesh();
 }
 
-void PMGL::mesh::draw(const shader &shad) const{
-    unsigned int diffuseNr = 1;
-    unsigned int specularNr = 1;
-    for(size_t i = 0; i < textures.size(); i++){
-        glActiveTexture(GL_TEXTURE0 + i);
-        std::string number;
-        std::string name = textures[i].type;
-        if(name == "texture_diffuse"){
-            number = std::to_string(diffuseNr++);
-        }else if(name == "texture_specular"){
-            number = std::to_string(specularNr++);
-        }
-        
-        shad.setInt(("material." + name + number).c_str(), i);
-        glBindTexture(GL_TEXTURE_2D, textures[i].id);
-    }
-    glActiveTexture(GL_TEXTURE0);
+pmgl::mesh::~mesh() = default;
+pmgl::mesh::mesh(mesh &&) = default;
+pmgl::mesh &pmgl::mesh::operator=(mesh &&) = default;
 
-    glBindVertexArray(VAO);
-    glDrawElements(GL_TRIANGLES, indices.size(), GL_UNSIGNED_INT, 0);
-    glBindVertexArray(0);
+void pmgl::mesh::draw(const shader &shad) const{
+    pmgl::draw(vao, static_cast<unsigned int>(vertices.size()), primitive::triangles);
 }
 
-PMGL::mesh::~mesh(){
-    glDeleteBuffers(1, &EBO);
-    glDeleteBuffers(1, &VBO);
-    glDeleteVertexArrays(1, &VAO);
-}

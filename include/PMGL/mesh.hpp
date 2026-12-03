@@ -6,34 +6,31 @@
 #include <vector>
 
 #include "PMGL/shader.hpp"
+#include "PMGL/buffer.h"
+#include "PMGL/base.hpp"
+#include "PMGL/vertex_array.hpp"
 
-namespace PMGL{
-    struct vertex{
-        glm::vec3 position;
-        glm::vec3 normal;
-        glm::vec2 texCoord;
-    };
-
-    struct texture{
-        unsigned int id;
-        std::string type;
-        std::string path;
-    };
-
+namespace pmgl{
     class mesh{
         private:
             std::vector<vertex> vertices;
             std::vector<unsigned int> indices;
             std::vector<texture> textures;
-            unsigned int VAO;
-            unsigned int VBO;
-            unsigned int EBO;
+            
+            buffer vbo;
+            buffer ebo;
+            vertex_array vao;
             void setupMesh();
 
         public:
-            mesh(std::vector<vertex> vert, std::vector<unsigned int> ind, std::vector<texture> text);
-            void draw(const shader& shad) const;
+            mesh(const std::vector<vertex> &vert, const std::vector<unsigned int> &ind, const std::vector<texture> &text);
             ~mesh();
+            mesh(const mesh&) = delete;
+            mesh& operator=(const mesh&) = delete;
+            mesh(mesh&&);
+            mesh& operator=(mesh&&);
+
+            void draw(const shader& shad) const;
         };
         
 

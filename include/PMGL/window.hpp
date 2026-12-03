@@ -8,7 +8,7 @@
 
 
 
-namespace PMGL{
+namespace pmgl{
 
     enum class cursor_mode{
         unavailable = 0, 
@@ -62,7 +62,6 @@ namespace PMGL{
         bool is_on_focus() const;
         void end_frame();
         const handle_window* share_context() const;
-        void clear(int red, int blue, int green, int gamma);
 
 
         //Setter

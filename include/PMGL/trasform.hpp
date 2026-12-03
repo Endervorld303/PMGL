@@ -10,7 +10,7 @@
 #include <glm/gtx/quaternion.hpp>
 #include <glm/gtx/compatibility.hpp>
 
-namespace PMGL{
+namespace pmgl{
 
     /*
     * =======================================

@@ -3,7 +3,7 @@
 
 #include "trasform.hpp"
 
-namespace PMGL{
+namespace pmgl{
     class camera{
         private:
         trasform trasf;

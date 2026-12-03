@@ -7,7 +7,7 @@
 *                 IMPLEMENTATION OF TRASFORM HEADER
 *==============================================================
 */
-namespace PMGL{
+namespace pmgl{
     trasform::trasform(glm::vec3 pos, glm::quat rot, glm::vec3 sc){
         position = pos;
         rotation = rot;

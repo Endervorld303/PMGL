@@ -4,7 +4,7 @@
 #include "PMGL/shader.hpp"
 #include <span>
 
-namespace PMGL{
+namespace pmgl{
     struct light_color{ 
         glm::vec3 color;
         float ambient_strength;

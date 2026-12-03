@@ -2,7 +2,6 @@
 #include <iostream>
 #include <PMGL/base.hpp>
 
-#include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
 /*
@@ -15,65 +14,61 @@ namespace{
         TRANSLATION FUNCTION
     */
 
-    PMGL::key_data translate_key(int key){
+    pmgl::key_data translate_key(int key){
         if(key >= GLFW_KEY_A && key <= GLFW_KEY_Z){
-            return static_cast<PMGL::key_data>(static_cast<int>(PMGL::key_data::A) + (key - GLFW_KEY_A));
+            return static_cast<pmgl::key_data>(static_cast<int>(pmgl::key_data::A) + (key - GLFW_KEY_A));
         }else if(key >= GLFW_KEY_0 && key <= GLFW_KEY_9){
-            return static_cast<PMGL::key_data>(static_cast<int>(PMGL::key_data::Num0) + (key - GLFW_KEY_0));
+            return static_cast<pmgl::key_data>(static_cast<int>(pmgl::key_data::Num0) + (key - GLFW_KEY_0));
         }else{
-            return PMGL::key_data::unknown;
+            return pmgl::key_data::unknown;
         }
     }
 
-    PMGL::mouse_button translate_button(int button){
+    pmgl::mouse_button translate_button(int button){
         if(button >= GLFW_MOUSE_BUTTON_1 && button <= GLFW_MOUSE_BUTTON_8){
-            return static_cast<PMGL::mouse_button>(static_cast<int>(PMGL::mouse_button::left) + (button - GLFW_MOUSE_BUTTON_1));
+            return static_cast<pmgl::mouse_button>(static_cast<int>(pmgl::mouse_button::left) + (button - GLFW_MOUSE_BUTTON_1));
         }
-        return PMGL::mouse_button::unknown;
+        return pmgl::mouse_button::unknown;
     }
 
-    PMGL::key_mods translate_mod(int mod){
-        PMGL::key_mods ret = PMGL::key_mods::none;
+    pmgl::key_mods translate_mod(int mod){
+        pmgl::key_mods ret = pmgl::key_mods::none;
 
         if(mod & GLFW_MOD_ALT){
-            ret = ret | PMGL::key_mods::alt;
+            ret = ret | pmgl::key_mods::alt;
         }
         if(mod & GLFW_MOD_CAPS_LOCK){
-            ret = ret | PMGL::key_mods::caps;
+            ret = ret | pmgl::key_mods::caps;
         }
         if(mod & GLFW_MOD_CONTROL){
-            ret = ret | PMGL::key_mods::ctrl;
+            ret = ret | pmgl::key_mods::ctrl;
         }
         if(mod & GLFW_MOD_NUM_LOCK){
-            ret = ret | PMGL::key_mods::num;
+            ret = ret | pmgl::key_mods::num;
         }
         if(mod & GLFW_MOD_SHIFT){
-            ret = ret | PMGL::key_mods::shift;
+            ret = ret | pmgl::key_mods::shift;
         }
         if(mod & GLFW_MOD_SUPER){
-            ret = ret | PMGL::key_mods::super;
+            ret = ret | pmgl::key_mods::super;
         }
         return ret;
     }
 
-    PMGL::action translate_action(int action){
+    pmgl::action translate_action(int action){
         switch(action){
             case GLFW_PRESS:
-            return PMGL::action::pressed;
+            return pmgl::action::pressed;
             
             case GLFW_RELEASE:
-            return PMGL::action::released;
+            return pmgl::action::released;
 
             case GLFW_REPEAT:
-            return PMGL::action::repeat;
+            return pmgl::action::repeat;
 
             default:
-            return PMGL::action::unknown;
+            return pmgl::action::unknown;
         }
-    }
-
-    bool load_OPENGL(){
-        return gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);
     }
 };
 
@@ -84,7 +79,7 @@ namespace{
                             FORWARD DELARATION FOR HANDLE THE WINDOW
 ===========================================================================================
 */
-class PMGL::window::handle_window{
+class pmgl::window::handle_window{
     private:
     GLFWwindow *handle;
 
@@ -130,7 +125,7 @@ class PMGL::window::handle_window{
 /*
     UTILITY METHODS
 */
-void PMGL::window::init_window(){
+void pmgl::window::init_window(){
     handle = new handle_window();
     *handle = glfwCreateWindow(width, heigth, name.c_str(), NULL, NULL);
     if(static_cast<GLFWwindow *>(*handle) == nullptr){
@@ -140,13 +135,10 @@ void PMGL::window::init_window(){
     }
     active();
     glfwSetWindowUserPointer(*handle, this);
-    if(!load_OPENGL()){
-        throw std::runtime_error("GLAD NON AIUTA!!!\n");
-    }
     setup_callback();
 }
 
-void PMGL::window::setup_callback(){
+void pmgl::window::setup_callback(){
     //Resize callback
     glfwSetFramebufferSizeCallback(*handle, [](GLFWwindow *low_win, int width, int heigth){
         window *win = static_cast<window*>(glfwGetWindowUserPointer(low_win));
@@ -198,7 +190,7 @@ void PMGL::window::setup_callback(){
 }
 
 
-void PMGL::window::push_event(const event &_e){
+void pmgl::window::push_event(const event &_e){
     event_vector.push_back(_e);
     input_handler.push_input(_e);
 }
@@ -206,14 +198,14 @@ void PMGL::window::push_event(const event &_e){
 /*
     UTILITY FOR THE CALLBACKS
 */
-void PMGL::window::resize_callback(int w, int h){
+void pmgl::window::resize_callback(int w, int h){
     active();
     width = w;
     heigth = h;
     glViewport(0, 0, w, h);
 }
 
-void PMGL::window::set_focus(bool _focus){
+void pmgl::window::set_focus(bool _focus){
     focus = _focus;
 }
 
@@ -224,13 +216,13 @@ void PMGL::window::set_focus(bool _focus){
                             COSTRUCTOR AND DESTRUCTOR
 ===========================================================================================
 */
-PMGL::window::window(int _w, int _h, std::string_view _name, window_states _state) 
+pmgl::window::window(int _w, int _h, std::string_view _name, window_states _state) 
                     : width(_w), heigth(_h), name(_name), state(_state)
 {
     init_window();
 }
 
-PMGL::window::~window(){
+pmgl::window::~window(){
     delete handle;
 }
 
@@ -248,55 +240,49 @@ PMGL::window::~window(){
     Handling
 */
 
-void PMGL::window::active() const{
+void pmgl::window::active() const{
     glfwMakeContextCurrent(*handle);
 }
 
-bool PMGL::window::should_close() const{
+bool pmgl::window::should_close() const{
     return glfwWindowShouldClose(*handle);
 }
 
-bool PMGL::window::is_on_focus() const{
+bool pmgl::window::is_on_focus() const{
     return focus;
 }
 
-void PMGL::window::end_frame(){
+void pmgl::window::end_frame(){
     glfwSwapBuffers(*handle);
 }
 
-const PMGL::window::handle_window *PMGL::window::share_context() const{
+const pmgl::window::handle_window* pmgl::window::share_context() const{
     return handle;
-}
-
-
-void PMGL::window::clear(int red, int green, int blue, int gamma){
-    glClearColor(red, green, blue, gamma);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); //Remember in future to add a field for the mask(Color, depth and stencil)
 }
 
 /*
     SETTERS
 */
-void PMGL::window::set_vsync(int value){
+void pmgl::window::set_vsync(int value){
     active();
     glfwSwapInterval(value);
 }
 
-void PMGL::window::set_cursor_mode(PMGL::cursor_mode mode){
+void pmgl::window::set_cursor_mode(pmgl::cursor_mode mode){
     switch(mode){
-        case PMGL::cursor_mode::captured:
+        case pmgl::cursor_mode::captured:
         glfwSetInputMode(*handle, GLFW_CURSOR, GLFW_CURSOR_CAPTURED);
         break;
-        case PMGL::cursor_mode::disabled:
+        case pmgl::cursor_mode::disabled:
         glfwSetInputMode(*handle, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
         break;
-        case PMGL::cursor_mode::hidden:
+        case pmgl::cursor_mode::hidden:
         glfwSetInputMode(*handle, GLFW_CURSOR, GLFW_CURSOR_HIDDEN);
         break;
-        case PMGL::cursor_mode::normal:
+        case pmgl::cursor_mode::normal:
         glfwSetInputMode(*handle, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
         break;
-        case PMGL::cursor_mode::unavailable:
+        case pmgl::cursor_mode::unavailable:
         default:
         glfwSetInputMode(*handle, GLFW_CURSOR, GLFW_CURSOR_UNAVAILABLE);
     }
@@ -306,14 +292,14 @@ void PMGL::window::set_cursor_mode(PMGL::cursor_mode mode){
 /*
     INPUTS
 */
-void PMGL::window::pollEvents(){
+void pmgl::window::pollEvents(){
     active();
     input_handler.clear_input();
     event_vector.clear();
     glfwPollEvents();
 }
 
-const PMGL::Input &PMGL::window::getInput(){
+const pmgl::Input& pmgl::window::getInput(){
     return input_handler;
 }
 

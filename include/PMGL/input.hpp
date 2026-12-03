@@ -6,7 +6,7 @@
 #include <span>
 #include <bitset>
 
-namespace PMGL{
+namespace pmgl{
     
     class Input{
         private:

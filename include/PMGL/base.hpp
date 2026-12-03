@@ -11,27 +11,36 @@
 #include <glm/gtx/quaternion.hpp>
 #include <glm/gtx/compatibility.hpp>
 
-
 const glm::vec3 WORLD_FRONT = glm::vec3(0.0f, 0.0, -1.0f);
 const glm::vec3 WORLD_UP = glm::vec3(0.0f, 1.0f, 0.0f);
 
 #define LOG_DIM 512
 
-namespace PMGL{
+namespace pmgl{
+    struct vertex{
+        glm::vec3 position;
+        glm::vec3 normal;
+        glm::vec2 texCoord;
+    };
+
+    struct texture{
+        unsigned int id;
+        std::string type;
+        std::string path;
+    };
+    
    //Structures and classes
     struct vector2d{
         float x;
         float y;
 
         vector2d(float _x = 0, float _y = 0) : x(_x), y(_y){};
-        friend vector2d operator+(vector2d, vector2d);
-        friend vector2d operator-(vector2d, vector2d);
-        friend vector2d operator*(vector2d, vector2d);
-        friend vector2d operator/(vector2d, vector2d);
-        friend vector2d operator+=(vector2d, vector2d);
-        friend vector2d operator-=(vector2d, vector2d);
-        friend vector2d operator*=(vector2d, vector2d);
-        friend vector2d operator/=(vector2d, vector2d);     
+        friend vector2d operator+(const vector2d&, const vector2d&);
+        friend vector2d operator-(const vector2d&, const vector2d&);
+        friend vector2d operator*(const vector2d&, const vector2d&);
+        const vector2d& operator+=(const vector2d&);
+        const vector2d& operator-=(const vector2d&);
+        const vector2d& operator*=(const vector2d&);     
     };
 
 
