@@ -7,6 +7,8 @@
 #include "PMGL/light.hpp"
 #include "PMGL/model.hpp"
 #include "PMGL/window.hpp"
+#include "PMGL/render_command.hpp"
+
 #include <iostream>
 #include <string>
 #include <vector>
@@ -20,22 +22,25 @@ float aspect = 800.0f / 600.0f;
 float deltaTime = 0;
 float fov = 45.0f;
 
-PMGL::vector2d mouse_update(PMGL::window &w);
+pmgl::vector2d mouse_update(pmgl::window &w);
 
 
 int main(){
    
    //Init
-   PMGL::init_PMGL();
+   pmgl::init_PMGL();
 
    //Setting up window
-   PMGL::window win(800, 600, "PMGL");
+   pmgl::window win(800, 600, "pmgl");
    win.active();
    win.set_vsync(1);
-   win.set_cursor_mode(PMGL::cursor_mode::normal);
+   win.set_cursor_mode(pmgl::cursor_mode::normal);
+   if(!pmgl::load_backend(win)){
+      return -1;
+   }
 
-   PMGL::shader shad1(std::vector<std::string>{"./resource/shaders/base.vert","./resource/shaders/base.frag", "./resource/shaders/light_base.frag", "./resource/shaders/textureMix.frag"});
-   PMGL::shader lightShader(std::vector<std::string>{"./resource/shaders/base.vert", "./resource/shaders/lightOrigin.frag"});
+   pmgl::shader shad1(std::vector<std::string>{"./resource/shaders/base.vert","./resource/shaders/base.frag", "./resource/shaders/light_base.frag", "./resource/shaders/textureMix.frag"});
+   pmgl::shader lightShader(std::vector<std::string>{"./resource/shaders/base.vert", "./resource/shaders/lightOrigin.frag"});
    float vertices[] = {
    
       //Vertices              //Normal             Textrue
@@ -87,42 +92,29 @@ int main(){
       1, 2, 3
    };
 
-      //VBA
-   unsigned int VAO, VBO, EBO;
-   glGenVertexArrays(1, &VAO);
-   glGenBuffers(1,&VBO);
-   glGenBuffers(1, &EBO);
 
-   glBindVertexArray(VAO);
+   pmgl::vertex_array vao;
+   pmgl::buffer vbo(pmgl::buffer::type::vertex);
+   //pmgl::buffer ebo(pmgl::buffer::type::index);
+   
+   //Crando il VBO e EBO e mandando i vertici e gli indici alla GPU
+   vbo.upload(std::as_bytes(std::span<float>(vertices)));
+   //ebo.upload(std::as_bytes(std::span<unsigned int>(indeces)));
 
-      //Crando il VBO e EBO e mandando i vertici e gli indici alla GPU
-   glBindBuffer(GL_ARRAY_BUFFER, VBO);
-   glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-      
-   //glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-   //glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indeces), indeces, GL_STATIC_DRAW);
-      
    //Impostanzione del Vao basato sul VBO
-   //Attributi vertici
-   glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void *)0);
-   glEnableVertexAttribArray(0);
-   glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void *)(3 * sizeof(float)));
-   glEnableVertexAttribArray(1);
-   glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void *)(6 * sizeof(float)));
-   glEnableVertexAttribArray(2);
+   vao.bind();
+   vao.add_vertex_buffer(vbo, 0, 3, pmgl::vertex_type::FLOAT, false, 8 * sizeof(float), (void*)0);
+   vao.add_vertex_buffer(vbo, 1, 3, pmgl::vertex_type::FLOAT, false, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+   vao.add_vertex_buffer(vbo, 2, 2, pmgl::vertex_type::FLOAT, false, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+   
+   
+   pmgl::vertex_array lightVao;
+   lightVao.add_vertex_buffer(vbo, 0, 3, pmgl::vertex_type::FLOAT, false, 8 * sizeof(float), (void*)0);
 
-
-   unsigned int lightVAO;
-   glGenVertexArrays(1, &lightVAO);
-   glBindVertexArray(lightVAO);
-   glBindBuffer(GL_ARRAY_BUFFER, VBO);
-   glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
-   glEnableVertexAttribArray(0);
-
-   PMGL::set_flip_texture(true);
-   unsigned int texture1 = PMGL::load_texture("./resource/texture/container2.png");
-   unsigned int specularTexture = PMGL::load_texture("./resource/texture/container2_specular.png");
-   unsigned int emissionMap = PMGL::load_texture("./resource/texture/matrix.jpg");
+   pmgl::set_flip_texture(true);
+   unsigned int texture1 = pmgl::load_texture("./resource/texture/container2.png");
+   unsigned int specularTexture = pmgl::load_texture("./resource/texture/container2_specular.png");
+   unsigned int emissionMap = pmgl::load_texture("./resource/texture/matrix.jpg");
    float shininess = 64;
 
    shad1.use();
@@ -132,39 +124,39 @@ int main(){
    shad1.setVec3("mat.u_color", glm::vec3(1.0f));
    shad1.setFloat("mat.shininess", shininess);
    
-   PMGL::model backpack("./resource/objects/backpack/backpack.obj");
+   pmgl::model backpack("./resource/objects/backpack/backpack.obj");
 
-   PMGL::enable_depth_test(true);
+   pmgl::enable_depth_test(true);
 
-   PMGL::trasform cube[] = {
-      PMGL::trasform(glm::vec3(0.0)),
-      PMGL::trasform(glm::vec3(1.0, -2, 0.4)),
-      PMGL::trasform(glm::vec3(5, 1, -9)),
-      PMGL::trasform(glm::vec3(-6.0, 12, 5))
+   pmgl::trasform cube[] = {
+      pmgl::trasform(glm::vec3(0.0)),
+      pmgl::trasform(glm::vec3(1.0, -2, 0.4)),
+      pmgl::trasform(glm::vec3(5, 1, -9)),
+      pmgl::trasform(glm::vec3(-6.0, 12, 5))
    };
 
-   PMGL::directional_light directional = PMGL::directional_light(glm::vec3(-0.2f, -0.666f, 0.8f), PMGL::light_color(glm::vec3(1.0, 0.2,0.88), 0.5, 0.8, 0.2));
+   pmgl::directional_light directional = pmgl::directional_light(glm::vec3(-0.2f, -0.666f, 0.8f), pmgl::light_color(glm::vec3(1.0, 0.2,0.88), 0.5, 0.8, 0.2));
    
-   std::vector<PMGL::point_light> point = {
-      PMGL::point_light(glm::vec3(5, 4, -12), PMGL::light_color(glm::vec3(0.0, 0.5,0.77), 0.5, 0.8, 0.2), 0.02, 0.8, 0.45),
-      PMGL::point_light(glm::vec3(-5.0, 11, 6), PMGL::light_color(glm::vec3(1.0, 0.6, 0.4), 0.5, 0.8, 0.2), 0.8, 0.8, 0.8),
+   std::vector<pmgl::point_light> point = {
+      pmgl::point_light(glm::vec3(5, 4, -12), pmgl::light_color(glm::vec3(0.0, 0.5,0.77), 0.5, 0.8, 0.2), 0.02, 0.8, 0.45),
+      pmgl::point_light(glm::vec3(-5.0, 11, 6), pmgl::light_color(glm::vec3(1.0, 0.6, 0.4), 0.5, 0.8, 0.2), 0.8, 0.8, 0.8),
    };
 
-   PMGL::camera cam(glm::vec3(0.0f, 0.0f, 3.0f), aspect, 0.1, 100.0f, fov);
-   PMGL::vector2d mouse = {0,0};
+   pmgl::camera cam(glm::vec3(0.0f, 0.0f, 3.0f), aspect, 0.1, 100.0f, fov);
+   pmgl::vector2d mouse = {0,0};
 
    //Main
    float lastFrame = 0;
    while(!win.should_close()){
       win.pollEvents();
-      float currentFrame = PMGL::get_time();
+      float currentFrame = pmgl::get_time();
       mouse = mouse_update(win);
       deltaTime = currentFrame - lastFrame;
       lastFrame = currentFrame;   
       //std::cout << (float)(1/deltaTime) << " FPS\n";
-      win.clear(0.5f, 0.5f, 0.5f, 0.1f);
+      pmgl::clear(0.5f, 0.5f, 0.5f, 0.1f);
 
-      PMGL::trasform tcam = cam.get_trasform();
+      pmgl::trasform tcam = cam.get_trasform();
       glm::quat qPitch = glm::angleAxis((float)-mouse.y * sensitivity, glm::vec3(1.0f, 0.0f, 0.0f));
       glm::quat qYaw = glm::angleAxis((float)-mouse.x * sensitivity, glm::vec3(0.0f, 1.0f, 0.0f));
       mouse = {0,0};
@@ -180,8 +172,8 @@ int main(){
          lightShader.setMat4fv("model", lightModel);
          lightShader.setMat4fv("projection_view", cam.getViewProjectionMatrix());
          lightShader.setVec3("lightColor", l.color.color);
-         glBindVertexArray(lightVAO);
-         glDrawArrays(GL_TRIANGLES, 0, 36);
+         lightVao.bind();
+         pmgl::draw(lightVao, 36, pmgl::primitive::triangles);
       }
       shad1.use();
       shad1.setFloat("time", currentFrame);
@@ -195,23 +187,18 @@ int main(){
       shad1.setMat4fv("model", model);
       backpack.draw(shad1);
 
-      PMGL::apply_light_shader(shad1, directional);
-      PMGL::apply_light_vector_shader(shad1, point);
+      pmgl::apply_light_shader(shad1, directional);
+      pmgl::apply_light_vector_shader(shad1, point);
 
-            
+      /*    
       glActiveTexture(GL_TEXTURE0);
       glBindTexture(GL_TEXTURE_2D, texture1);
       glActiveTexture(GL_TEXTURE1);
       glBindTexture(GL_TEXTURE_2D, specularTexture);
       glActiveTexture(GL_TEXTURE2);
       glBindTexture(GL_TEXTURE_2D, emissionMap);
-      
-      
-      
-      
-
-      
-      glBindVertexArray(VAO);
+      */      
+      vao.bind();
       for(unsigned int i = 0; i < 4; i++){
 
          float angle = 20.0f * i;
@@ -224,13 +211,14 @@ int main(){
          shad1.setMat4fv("model", model);
          shad1.setMat3f("normal_matrix", normal_matrix);
 
-         glDrawArrays(GL_TRIANGLES, 0, 36);
+         pmgl::draw(vao, 36, pmgl::primitive::triangles);
       }
+      vao.unbind();
       win.end_frame();
    }
 
       //Terminate
-   PMGL::terminate_PMGL();
+   pmgl::terminate_PMGL();
    return 0;
 }
 
@@ -239,16 +227,16 @@ int main(){
 
 
 
-PMGL::vector2d mouse_update(PMGL::window &w){
-   const PMGL::Input& ih = w.getInput();
-   PMGL::vector2d mouse = ih.mouseDelta();
+pmgl::vector2d mouse_update(pmgl::window &w){
+   const pmgl::Input& ih = w.getInput();
+   pmgl::vector2d mouse = ih.mouseDelta();
    return mouse;
 }
 
 /*
 
 void processInput(GLFWwindow *window){
-   PMGL::trasform tcam = cam.get_trasform();
+   pmgl::trasform tcam = cam.get_trasform();
    float cameraSpeed = 2.5f * deltaTime;
    if(glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
       tcam.translate((tcam.get_rotation() * WORLD_FRONT) * cameraSpeed);

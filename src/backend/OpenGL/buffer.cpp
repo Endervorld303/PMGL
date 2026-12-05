@@ -34,10 +34,10 @@ void pmgl::buffer::bind() const
     glBindBuffer(implementation->target, implementation->handle.id());
 }
 
-void pmgl::buffer::upload(const void *data, size_t size){
+void pmgl::buffer::upload(std::span<const std::byte> data){
     bind();
-    glBufferData(implementation->target, size, data, GL_STATIC_DRAW);
-    implementation->size = size;
+    glBufferData(implementation->target, static_cast<GLsizeiptr>(data.size()), data.data(), GL_STATIC_DRAW);
+    implementation->size = data.size();
 }
 
 size_t pmgl::buffer::get_size() const{

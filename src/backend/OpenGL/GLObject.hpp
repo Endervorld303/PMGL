@@ -1,5 +1,6 @@
 #ifndef PMGL_GL_OBJECT_HPP
 #define PMGL_GL_OBJECT_HPP
+#include <utility>
 
 namespace pmgl::OpenGL{
     template <typename Policy>
@@ -32,7 +33,7 @@ namespace pmgl::OpenGL{
         }
 
         unsigned int id() const{
-            return id;
+            return _id;
         }
     };
 }

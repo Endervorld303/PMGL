@@ -67,6 +67,8 @@ target_include_directories(glad PUBLIC "${DEPENDENCIES_DIR}/GLAD 1/include")
 file(GLOB SOURCES CONFIGURE_DEPENDS "src/*.cpp" "src/*.c")
 add_library(${PROJECT_NAME} STATIC ${SOURCES} )
 
+add_subdirectory(src/backend/OpenGL)
+
 target_include_directories(${PROJECT_NAME} PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
 )
@@ -74,6 +76,9 @@ target_include_directories(${PROJECT_NAME} PUBLIC
 target_link_libraries(${PROJECT_NAME} 
     PUBLIC glm::glm
     PRIVATE glfw assimp::assimp stb glad)
+
+
+
 
 if(MSVC)
     target_compile_options(${PROJECT_NAME} PRIVATE /W4)

@@ -14,6 +14,6 @@ namespace pmgl{
     bool load_backend(window&);
     void draw(const vertex_array& vao, unsigned int vertex_count, primitive, unsigned int start = 0);
     void clear(float red, float green, float blue, float alpha);
-
+    void set_viewport(int x, int y, int w, int h);
 }
 #endif

@@ -2,6 +2,7 @@
 #define PMGL_BUFFER_H
 #include <cstddef>
 #include <memory>
+#include <span>
 
 namespace pmgl{
     class buffer{
@@ -25,7 +26,7 @@ namespace pmgl{
         buffer& operator=(buffer &&);
         
         void bind() const;
-        void upload(const void* data, size_t size);
+        void upload(std::span<const std::byte> data);
 
         size_t get_size() const;
         unsigned int native_handle() const;

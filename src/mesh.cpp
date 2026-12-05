@@ -1,10 +1,10 @@
 #include "PMGL/mesh.hpp"
 #include <string>
 #include "PMGL/render_command.hpp"
-
+#include <cstddef>
 void pmgl::mesh::setupMesh(){
-    vbo.upload(vertices.data(), vertices.size() * sizeof(vertex));
-    ebo.upload(indices.data(), indices.size() * sizeof(unsigned int));
+    vbo.upload(std::as_bytes(std::span{vertices}));
+    ebo.upload(std::as_bytes(std::span{indices}));
 
     vao.add_vertex_buffer(vbo, 0, 3, vertex_type::FLOAT, false, sizeof(vertex), (void*)offsetof(vertex, position));
     vao.add_vertex_buffer(vbo, 1, 3, vertex_type::FLOAT, false, sizeof(vertex), (void*)offsetof(vertex, normal));
@@ -23,6 +23,7 @@ pmgl::mesh::mesh(mesh &&) = default;
 pmgl::mesh &pmgl::mesh::operator=(mesh &&) = default;
 
 void pmgl::mesh::draw(const shader &shad) const{
+    vao.bind();
     pmgl::draw(vao, static_cast<unsigned int>(vertices.size()), primitive::triangles);
 }
 

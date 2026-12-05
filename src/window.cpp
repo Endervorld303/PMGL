@@ -1,7 +1,7 @@
 #include "PMGL/window.hpp"
 #include <iostream>
 #include <PMGL/base.hpp>
-
+#include "PMGL/render_command.hpp"
 #include <GLFW/glfw3.h>
 
 /*
@@ -202,7 +202,7 @@ void pmgl::window::resize_callback(int w, int h){
     active();
     width = w;
     heigth = h;
-    glViewport(0, 0, w, h);
+    set_viewport(0, 0, w, h);
 }
 
 void pmgl::window::set_focus(bool _focus){
